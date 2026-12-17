@@ -1,6 +1,6 @@
 # Vibe Driven Screensavers
 
-Eight native macOS screen savers, with a separate Xcode preview app for each scene. Every preview uses the same Swift drawing and animation code as its installable `.saver` module.
+Nine native macOS screen savers, with a separate Xcode preview app for each scene. Every preview uses the same Swift drawing and animation code as its installable `.saver` module.
 
 [Русская инструкция](README.ru.md) · [MIT license](LICENSE)
 
@@ -18,6 +18,7 @@ The scenes run locally using AppKit and Apple's [Screen Saver framework](https:/
 | **Hadal Outpost** / Форпост «Надир» | A substantial undersea micro-city on rocky seabed, a pressure shield and five giant creatures approaching from above | `hadal` |
 | **Orbital Station** / Орбитальная станция | A detailed wheel habitat above a vast planet, docking ships, inhabited lights and slow orbital motion | `orbit` |
 | **Living Island** / Самостроящийся мир | An isometric island castle-town that gradually builds, dismantles and replaces its architecture | `island` |
+| **Last Convoy** / Последний конвой | Evacuation ships pass a broken orbital ring before an ambush unfolds differently each time | `convoy` |
 
 ### Alarm Terminal
 
@@ -83,6 +84,16 @@ A procedural isometric island grows into a castle-town. Houses, terraces, garden
 
 [Scene guide](Island/README.md)
 
+### Last Convoy
+
+Shuttles leave two docks on a shattered orbital ring to catch up with civilian transports. After 30–45 seconds, a cruiser opens fire and the escort launches fighters. The next convoy brings a new attack pattern and one of three possible outcomes.
+
+The clip starts during combat. In `LastConvoyPreview`, press **⌘4** to jump to the first salvo or **⌘3** to start a new convoy.
+
+![Last Convoy animation](docs/last-convoy-preview.gif)
+
+[Scene guide](Convoy/README.md) · [Artwork provenance](Convoy/Resources/ARTWORK.md)
+
 ## Requirements
 
 - A Mac and **full Xcode** with a macOS SDK. Command Line Tools alone cannot build these Xcode projects.
@@ -114,6 +125,7 @@ Open one of these projects, select the **preview scheme** and **My Mac** in the 
 | [Hadal/HadalOutpost.xcodeproj](Hadal/HadalOutpost.xcodeproj) | `HadalOutpostPreview` | `HadalOutpost` / `HadalOutpost.saver` |
 | [Orbit/OrbitalStation.xcodeproj](Orbit/OrbitalStation.xcodeproj) | `OrbitalStationPreview` | `OrbitalStation` / `OrbitalStation.saver` |
 | [Island/LivingIsland.xcodeproj](Island/LivingIsland.xcodeproj) | `LivingIslandPreview` | `LivingIsland` / `LivingIsland.saver` |
+| [Convoy/LastConvoy.xcodeproj](Convoy/LastConvoy.xcodeproj) | `LastConvoyPreview` | `LastConvoy` / `LastConvoy.saver` |
 
 For example:
 
@@ -136,15 +148,17 @@ The preview scheme launches a normal resizable window. The saver scheme builds a
 | `⌘3`…`⌘7` in Hadal Outpost | Begin an encounter with one of five species |
 | `⌘0` in Hadal Outpost | Resume the natural encounter cycle |
 | `⌘3` in Living Island | Generate a new island |
+| `⌘3` in Last Convoy | Start a new convoy |
+| `⌘4` in Last Convoy | Jump to the battle in the current encounter |
 
 Window resizing also works by dragging its edges. Pixel City's weather overrides apply to the preview only. Some menu labels and saver display names are currently in Russian.
 
 ## Build from the command line
 
-The helper scripts accept `terminal`, `pacman`, `city`, `neon`, `abyss`, `hadal`, `orbit`, `island` or `all`.
+The helper scripts accept `terminal`, `pacman`, `city`, `neon`, `abyss`, `hadal`, `orbit`, `island`, `convoy` or `all`.
 
 ```sh
-# Build all eight universal Release .saver modules.
+# Build all nine universal Release .saver modules.
 ./scripts/build.sh all
 
 # Or build one scene.
@@ -155,7 +169,7 @@ The helper scripts accept `terminal`, `pacman`, `city`, `neon`, `abyss`, `hadal`
 open build/neon/Build/Products/Debug/NeonDistrictPreview.app
 ```
 
-`./scripts/build.sh all preview` builds all eight preview apps. Every helper also supports `--help`.
+`./scripts/build.sh all preview` builds all nine preview apps. Every helper also supports `--help`.
 
 ### Choosing Xcode
 
@@ -192,6 +206,7 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild \
 | `hadal` | `build/hadal/Build/Products/Release/HadalOutpost.saver` |
 | `orbit` | `build/orbit/Build/Products/Release/OrbitalStation.saver` |
 | `island` | `build/island/Build/Products/Release/LivingIsland.saver` |
+| `convoy` | `build/convoy/Build/Products/Release/LastConvoy.saver` |
 
 Preview apps are in the same project's `Build/Products/Debug/` directory. Xcode's Run button may use its own DerivedData location; the install helper expects the paths produced by `scripts/build.sh`.
 
@@ -200,7 +215,7 @@ Preview apps are in the same project's `Build/Products/Debug/` directory. Xcode'
 Close System Settings before installing or updating. After building:
 
 ```sh
-# Install all eight for the current macOS user.
+# Install all nine for the current macOS user.
 ./scripts/install.sh all
 
 # Or install only one.
@@ -251,6 +266,8 @@ Hadal/                      Hadal Outpost project and scene guide
 Orbit/                      Orbital Station project and scene guide
   Resources/                Planet background and transparent station
 Island/                     Procedural Living Island project and scene guide
+Convoy/                     Last Convoy project and scene guide
+  Resources/                Broken ring, evacuation ship, frigate and cruiser
 
 Each scene directory contains:
   *.xcodeproj/              Preview app + saver targets, shared schemes
@@ -286,6 +303,7 @@ Each project is independent. Adding or editing one scene does not require rebuil
 | Hadal encounters, flares, charges and retreat timing | [Hadal/Shared/HadalSceneModel.swift](Hadal/Shared/HadalSceneModel.swift) |
 | Orbital ship schedules and docking | [Orbit/Shared/OrbitSceneModel.swift](Orbit/Shared/OrbitSceneModel.swift) |
 | Island generation and construction cycles | [Island/Shared/IslandSceneModel.swift](Island/Shared/IslandSceneModel.swift) |
+| Convoy routes and battle timing | [Convoy/Shared/ConvoySceneModel.swift](Convoy/Shared/ConvoySceneModel.swift) |
 
 Edit `Shared/`, run the preview, check compact and full-screen layouts, then rebuild and reinstall the saver. The wrappers in `Shared/*SaverView.swift` handle the macOS animation lifecycle. The two clock scenes use the current local time; fixed clocks in snapshot tools are only for reproducible pictures.
 
@@ -301,7 +319,7 @@ To add a scene, follow an existing project's two-target layout. Give a new saver
 ./scripts/check.sh pacman
 ```
 
-Checks cover telemetry bounds and timing, connected maze generation and autonomous outcomes, long city/weather/traffic simulations, neon billboard/metro schedules, abyssal encounters and lighting, and Hadal defence causality (flares, charge arrival and retreat), including recovery after time jumps. Bundle checks load each built module and verify that its principal class derives from `ScreenSaverView`. Build modules first to include this part of the check; otherwise it is explicitly skipped.
+Checks cover telemetry bounds and timing, connected maze generation and autonomous outcomes, long city/weather/traffic simulations, neon billboard/metro schedules, abyssal encounters and lighting, Hadal defence sequences, orbital docking, island construction and convoy encounters. The simulations also check recovery after time jumps. Bundle checks load each built module and verify that its principal class derives from `ScreenSaverView`. Build modules first to include this part of the check; otherwise it is explicitly skipped.
 
 Each scene's `Tools/` also contains renderers for screenshots and animation frames. For example, render the terminal in four palettes at five aspect ratios:
 
@@ -321,7 +339,7 @@ Model checks, bundle loading and offscreen rendering do not replace checking the
 
 ## What belongs in Git
 
-Commit Swift source, Xcode projects and **shared** schemes, docs, and required artwork. Required PNGs live in `Neon/Resources/`, `Abyss/Resources/`, `Hadal/Resources/` and `Orbit/Resources/`. Both targets of each scene include its active assets. Hadal's former small station sprite is retained as an unused source asset; its builds use `hadal-city-seabed.png`. The supplied game screenshot used as Neon District's visual reference is not included.
+Commit Swift source, Xcode projects and **shared** schemes, docs, and required artwork. Required PNGs live in `Neon/Resources/`, `Abyss/Resources/`, `Hadal/Resources/`, `Orbit/Resources/` and `Convoy/Resources/`. Both targets of each scene include its active assets. Hadal's former small station sprite is retained as an unused source asset; its builds use `hadal-city-seabed.png`. The supplied game screenshot used as Neon District's visual reference is not included.
 
 [.gitignore](.gitignore) excludes build products, `.app`/`.saver` bundles, debug symbols, archives, logs, Xcode `xcuserdata`, editor/assistant state, `.env` files, signing keys and provisioning profiles. Keep credentials and your private signing configuration outside the repository. An ignore rule cannot remove something already committed: review `git diff --cached` before publishing.
 
@@ -331,4 +349,4 @@ For a downloadable binary release, package the `.saver` separately from source. 
 
 The repository is available under the [MIT license](LICENSE). Keep the copyright and license notice when redistributing it.
 
-Alarm Terminal, Auto Pacman, Pixel City and Living Island draw their visuals in code. Neon District, Abyss Station, Hadal Outpost and Orbital Station use AI-generated artwork; provenance and exact prompts are documented in [Neon/Resources/ARTWORK.md](Neon/Resources/ARTWORK.md), [Abyss/Resources/ARTWORK.md](Abyss/Resources/ARTWORK.md), [Hadal/Resources/ARTWORK.md](Hadal/Resources/ARTWORK.md) and [Orbit/Resources/ARTWORK.md](Orbit/Resources/ARTWORK.md). No original game graphics, logos or reference screenshots are bundled. This is an independent hobby project, with no affiliation with the games or other works that inspired it. The license does not grant rights to third-party trademarks.
+Alarm Terminal, Auto Pacman, Pixel City and Living Island draw their visuals in code. Neon District, Abyss Station, Hadal Outpost, Orbital Station and Last Convoy use AI-generated artwork. For the origins of each image and the exact prompts, see [Neon/Resources/ARTWORK.md](Neon/Resources/ARTWORK.md), [Abyss/Resources/ARTWORK.md](Abyss/Resources/ARTWORK.md), [Hadal/Resources/ARTWORK.md](Hadal/Resources/ARTWORK.md), [Orbit/Resources/ARTWORK.md](Orbit/Resources/ARTWORK.md) and [Convoy/Resources/ARTWORK.md](Convoy/Resources/ARTWORK.md). No original game graphics, logos or reference screenshots are bundled. This is an independent hobby project, with no affiliation with the games or other works that inspired it. The license does not grant rights to third-party trademarks.

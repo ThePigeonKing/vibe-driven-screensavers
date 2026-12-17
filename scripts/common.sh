@@ -14,14 +14,15 @@ configure_project() {
     hadal) project_file="Hadal/HadalOutpost.xcodeproj"; product_name="HadalOutpost" ;;
     orbit) project_file="Orbit/OrbitalStation.xcodeproj"; product_name="OrbitalStation" ;;
     island) project_file="Island/LivingIsland.xcodeproj"; product_name="LivingIsland" ;;
-    *) printf 'Unknown project: %s. Choose terminal, pacman, city, neon, abyss, hadal, orbit, island or all.\n' "$saver_key" >&2; return 2 ;;
+    convoy) project_file="Convoy/LastConvoy.xcodeproj"; product_name="LastConvoy" ;;
+    *) printf 'Unknown project: %s. Choose terminal, pacman, city, neon, abyss, hadal, orbit, island, convoy or all.\n' "$saver_key" >&2; return 2 ;;
   esac
   derived_path="$repo_root/build/$saver_key"
 }
 
 select_projects() {
   if [[ "$1" == "all" ]]; then
-    project_keys=(terminal pacman city neon abyss hadal orbit island)
+    project_keys=(terminal pacman city neon abyss hadal orbit island convoy)
   else
     configure_project "$1"
     project_keys=("$1")
